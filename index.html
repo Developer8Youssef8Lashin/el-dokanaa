@@ -1,0 +1,3243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الدكانة" />
+  <meta name="theme-color" content="#d97706" />
+  <title>الدكانة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --coral-warm: #e06d3b;
+      --coral-deep: #9a3412;
+      --honey-gold: #fbbf24;
+      --honey-deep: #b45309;
+      --cream-bg: #fffdf9;
+      --caramel-border: #854318;
+      --text-ink: #2c1608;
+      --mint-good: #16a34a;
+      --crimson-bad: #dc2626;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #241309;
+      font-family: 'Cairo', sans-serif;
+      color: var(--text-ink);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #game-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 460px;
+      max-height: 920px;
+      background:
+        radial-gradient(circle at 50% 20%, #fffdf7 0%, #fde8c8 58%, #f1c48d 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transition: background 0.35s ease;
+    }
+
+    #game-shell.decor-upgraded {
+      background:
+        radial-gradient(circle at 50% 18%, #fffef9 0%, #fde68a 42%, #f5c27a 100%);
+    }
+
+    #game-shell.part-two-theme {
+      background:
+        radial-gradient(circle at 50% 18%, #fffdf7 0%, #fed7aa 55%, #fdba74 100%);
+    }
+
+    @media (min-width: 480px) {
+      #game-shell {
+        height: 96vh;
+        border-radius: 28px;
+        border: 3px solid var(--caramel-border);
+      }
+    }
+
+    .bakery-tiles {
+      position: absolute;
+      top: calc(48px + var(--safe-top));
+      left: 0;
+      right: 0;
+      height: 46%;
+      background-image:
+        radial-gradient(rgba(180, 83, 9, 0.11) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bakery-awning {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(48px + var(--safe-top));
+      background: repeating-linear-gradient(
+        90deg,
+        var(--coral-warm) 0px,
+        var(--coral-warm) 28px,
+        #fffaf0 28px,
+        #fffaf0 56px
+      );
+      border-bottom: 4px solid var(--coral-deep);
+      box-shadow: 0 6px 14px rgba(61, 25, 8, 0.22);
+      z-index: 2;
+      transition: background 0.35s ease;
+    }
+
+    #game-shell.decor-upgraded .bakery-awning {
+      background: repeating-linear-gradient(
+        90deg,
+        #d97706 0px,
+        #d97706 28px,
+        #fef9c3 28px,
+        #fef9c3 56px
+      );
+      border-bottom-color: #78350f;
+    }
+
+    #game-shell.part-two-theme .bakery-awning {
+      background: repeating-linear-gradient(
+        90deg,
+        #b45309 0px,
+        #b45309 28px,
+        #ffedd5 28px,
+        #ffedd5 56px
+      );
+      border-bottom-color: #451a03;
+    }
+
+    .bakery-wall-decor {
+      position: absolute;
+      top: calc(56px + var(--safe-top));
+      left: 14px;
+      right: 14px;
+      height: 96px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .oven-window {
+      position: relative;
+      width: 96px;
+      height: 74px;
+      background: radial-gradient(circle at 50% 72%, #fef08a 12%, #f97316 58%, #7c2d12 100%);
+      border: 4px solid var(--caramel-border);
+      border-radius: 48px 48px 12px 12px;
+      box-shadow: inset 0 0 22px #fef08a, 0 5px 12px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 5px;
+      font-size: 19px;
+      opacity: 0.9;
+      animation: ovenGlow 2.2s ease-in-out infinite alternate;
+    }
+
+    #game-shell.oven-upgraded .oven-window {
+      box-shadow: inset 0 0 24px #fef08a, 0 0 16px rgba(251, 191, 36, 0.7);
+      opacity: 0.98;
+    }
+
+    @keyframes ovenGlow {
+      from { filter: brightness(0.96); }
+      to { filter: brightness(1.16); }
+    }
+
+    .wall-shelf {
+      width: 112px;
+      height: 12px;
+      background: linear-gradient(180deg, #b46932, #6b3412);
+      border-radius: 6px;
+      position: relative;
+      box-shadow: 0 5px 8px rgba(0, 0, 0, 0.2);
+      opacity: 0.78;
+    }
+
+    #game-shell.decor-upgraded .wall-shelf {
+      background: linear-gradient(180deg, #f59e0b, #92400e);
+      opacity: 0.95;
+    }
+
+    .wall-shelf::before {
+      content: '🥖 🥐 🍞 🍰';
+      position: absolute;
+      top: -24px;
+      left: 4px;
+      font-size: 17px;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.22));
+    }
+
+    #game-shell.part-two-theme .wall-shelf::before {
+      content: '☕ 🍊 🧋 🥤';
+    }
+
+    #top-left-mute-btn {
+      position: absolute;
+      top: calc(54px + var(--safe-top));
+      left: 10px;
+      z-index: 75;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 2px solid #c27d38;
+      background: rgba(255, 253, 248, 0.96);
+      color: var(--text-ink);
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(44, 22, 8, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    #top-left-mute-btn:active {
+      transform: scale(0.93);
+      background: #fef3c7;
+    }
+
+    #hud {
+      position: relative;
+      z-index: 10;
+      margin-top: calc(52px + var(--safe-top));
+      padding: 5px 10px 5px 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-pill {
+      background: rgba(255, 253, 248, 0.96);
+      border: 2px solid #c27d38;
+      border-radius: 14px;
+      padding: 4px 7px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 2px 0 #9a5d22;
+      font-weight: 800;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .level-btn-pill {
+      background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+      border-color: var(--honey-deep);
+      box-shadow: 0 2px 0 var(--honey-deep);
+      cursor: pointer;
+    }
+
+    .cash-pill {
+      background: linear-gradient(180deg, #ecfdf5 0%, #bbf7d0 100%);
+      border-color: #15803d;
+      color: #14532d;
+      box-shadow: 0 2px 0 #166534;
+    }
+
+    .hearts-box {
+      display: flex;
+      gap: 1px;
+      font-size: 0.86rem;
+    }
+
+    .heart {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .heart.lost {
+      opacity: 0.2;
+      transform: scale(0.75);
+      filter: grayscale(1);
+    }
+
+    #mission-bar {
+      position: relative;
+      z-index: 10;
+      margin: 2px 10px 0;
+      background: rgba(255, 253, 248, 0.95);
+      border: 2px solid #c27d38;
+      border-radius: 13px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .mission-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .mission-meter {
+      width: 100%;
+      height: 8px;
+      background: #f1dec2;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mission-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a 0%, #4ade80 100%);
+      transition: width 0.25s ease;
+    }
+
+    #queue-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 10px 4px;
+      z-index: 5;
+    }
+
+    #paper-bag-station {
+      position: absolute;
+      bottom: 6px;
+      left: 16px;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #paper-bag-station.pack-bounce {
+      transform: scale(1.22) rotate(-4deg);
+    }
+
+    .paper-bag-icon {
+      font-size: 2rem;
+      filter: drop-shadow(0 4px 4px rgba(44, 22, 8, 0.35));
+    }
+
+    .paper-bag-label {
+      background: var(--caramel-border);
+      color: #ffedd5;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-top: -3px;
+    }
+
+    .floor-guide {
+      position: absolute;
+      bottom: 3px;
+      left: 14px;
+      right: 14px;
+      height: 18px;
+      background: radial-gradient(ellipse at center, rgba(120, 53, 15, 0.26) 0%, transparent 75%);
+      z-index: 1;
+    }
+
+    #queue-row {
+      position: relative;
+      width: 100%;
+      height: 238px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 6px 0 46px;
+      z-index: 3;
+    }
+
+    .customer-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .customer-slot.front-customer {
+      transform: scale(1.08);
+      z-index: 6;
+    }
+
+    .customer-slot.waiting-1 {
+      transform: scale(0.88);
+      opacity: 0.96;
+      z-index: 5;
+    }
+
+    .customer-slot.waiting-2 {
+      transform: scale(0.78);
+      opacity: 0.9;
+      z-index: 4;
+    }
+
+    .customer-slot.waiting-3 {
+      transform: scale(0.7);
+      opacity: 0.84;
+      z-index: 3;
+    }
+
+    .order-bubble {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid rgba(92, 46, 14, 0.55);
+      border-radius: 16px;
+      padding: 4px 7px;
+      min-width: 62px;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(44, 22, 8, 0.16);
+      margin-bottom: 5px;
+      animation: floatBubble 1.9s ease-in-out infinite;
+    }
+
+    .front-customer .order-bubble {
+      border-color: var(--coral-warm);
+      background: #fffdf8;
+      box-shadow: 0 6px 14px rgba(224, 109, 59, 0.28);
+    }
+
+    .order-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 7px 0;
+      border-style: solid;
+      border-color: rgba(92, 46, 14, 0.55) transparent transparent;
+    }
+
+    .front-customer .order-bubble::after {
+      border-color: var(--coral-warm) transparent transparent;
+    }
+
+    .order-emoji {
+      font-size: 1.65rem;
+      line-height: 1.05;
+      display: block;
+    }
+
+    .order-label {
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: var(--text-ink);
+      display: block;
+    }
+
+    .order-pay-tag {
+      display: inline-block;
+      margin-top: 1px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      padding: 0 4px;
+      font-size: 0.56rem;
+      font-weight: 900;
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .patience-wrap {
+      width: 60px;
+      height: 7px;
+      background: #e8cfa9;
+      border: 1.5px solid rgba(44, 22, 8, 0.45);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .patience-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--mint-good);
+      transition: width 0.1s linear, background-color 0.2s ease;
+    }
+
+    .char-avatar {
+      width: 82px;
+      height: 98px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      filter: drop-shadow(0 7px 8px rgba(32, 16, 6, 0.24));
+    }
+
+    .front-customer .char-avatar {
+      animation: breatheIdle 1.25s ease-in-out infinite alternate;
+    }
+
+    .char-avatar.receiving-bag .arm-left-group {
+      transform: rotate(26deg) translate(2px, -4px);
+      transform-origin: 22px 74px;
+    }
+
+    .char-avatar.receiving-bag .arm-right-group {
+      transform: rotate(-26deg) translate(-2px, -4px);
+      transform-origin: 58px 74px;
+    }
+
+    .arm-left-group,
+    .arm-right-group {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .received-bag-prop {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.4);
+      font-size: 1.45rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.24s ease;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.28));
+    }
+
+    .char-avatar.receiving-bag .received-bag-prop {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px) scale(1.08);
+    }
+
+    @keyframes breatheIdle {
+      from { transform: translateY(0) scaleY(1); }
+      to { transform: translateY(-1.5px) scaleY(1.015); }
+    }
+
+    #line-cutter {
+      position: absolute;
+      bottom: 4px;
+      right: 12px;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      animation: sneakIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #line-cutter.active {
+      display: flex;
+    }
+
+    @keyframes sneakIn {
+      0% { transform: translate(-65px, 22px) scale(0.65) rotate(-8deg); opacity: 0; }
+      100% { transform: translate(0, 0) scale(1.08) rotate(0deg); opacity: 1; }
+    }
+
+    .cutter-badge {
+      background: var(--crimson-bad);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.45);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      animation: pulseAlert 0.65s infinite alternate;
+    }
+
+    .cutter-tap-hint {
+      background: #fef08a;
+      color: var(--text-ink);
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 8px;
+      border: 1.5px solid var(--text-ink);
+      margin-bottom: 3px;
+    }
+
+    @keyframes pulseAlert {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.05); }
+    }
+
+    .flying-pastry {
+      position: absolute;
+      font-size: 1.9rem;
+      z-index: 35;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    .floating-toast {
+      position: absolute;
+      font-weight: 900;
+      font-size: 0.98rem;
+      pointer-events: none;
+      z-index: 32;
+      text-shadow: 0 2px 0 #fff, 0 -2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff;
+      animation: toastUp 1s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes toastUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.88); }
+      35% { transform: translateY(-22px) scale(1.08); }
+      100% { opacity: 0; transform: translateY(-54px) scale(1); }
+    }
+
+    #bakery-counter {
+      position: relative;
+      z-index: 15;
+      background: linear-gradient(180deg, #c27838 0%, #854619 100%);
+      border-top: 5px solid var(--caramel-border);
+      padding: 8px 10px calc(13px + var(--safe-bottom));
+      box-shadow: 0 -10px 22px rgba(44, 22, 8, 0.3);
+    }
+
+    #game-shell.decor-upgraded #bakery-counter {
+      background: linear-gradient(180deg, #d9822b 0%, #7c2d12 100%);
+    }
+
+    .counter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .counter-trim {
+      color: #fff7ed;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    #quick-rebake-btn {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      color: #fff;
+      border: 2px solid #431407;
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #431407;
+      white-space: nowrap;
+    }
+
+    #quick-rebake-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #431407;
+    }
+
+    #quick-rebake-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .display-table-surface {
+      background: linear-gradient(180deg, #f8d49c 0%, #dfa45e 100%);
+      border: 2.5px solid var(--caramel-border);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: inset 0 2px 8px rgba(255, 252, 245, 0.7), 0 3px 0 var(--caramel-border);
+    }
+
+    #items-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .table-item-slot {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #fff7e6 100%);
+      border: 2px solid var(--caramel-border);
+      border-radius: 14px;
+      padding: 6px 2px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--caramel-border);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .table-item-slot:active:not(.locked):not(.sold-out) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--caramel-border);
+      background: #fde68a;
+    }
+
+    .table-item-slot .item-emoji {
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .table-item-slot .item-name {
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: var(--text-ink);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .table-item-slot .item-price {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 0 5px;
+      border-radius: 6px;
+    }
+
+    .table-item-slot .item-stock {
+      position: absolute;
+      top: -6px;
+      left: -4px;
+      background: var(--coral-deep);
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 99px;
+      border: 1.5px solid #fff;
+    }
+
+    .table-item-slot.locked {
+      opacity: 0.52;
+      background: #e7d8c2;
+      cursor: not-allowed;
+    }
+
+    .table-item-slot.sold-out {
+      background: #fff1f2;
+      border-color: #be123c;
+    }
+
+    .bake-timer-badge {
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #c2410c;
+      background: #ffedd5;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1px solid #fdba74;
+    }
+
+    .shake {
+      animation: screenShake 0.32s ease;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(25, 12, 5, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    /* شاشة البداية بنفس ديزاين الصورة المرفقة */
+    #start-screen {
+      background:
+        linear-gradient(180deg, rgba(44, 20, 6, 0.24) 0%, rgba(44, 20, 6, 0.42) 100%),
+        url('Gemini_Generated_Image_aadjsiaadjsiaadj.jpeg') center center / cover no-repeat;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding: 16px 18px;
+    }
+
+    /* خانة صغيرة لصانع اللعبة في الواجهة */
+    .creator-badge-box {
+      position: absolute;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 251, 242, 0.94);
+      border: 1.5px solid rgba(133, 67, 24, 0.45);
+      border-radius: 99px;
+      padding: 3px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(24, 11, 4, 0.32);
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    .creator-badge-title {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #7c3f18;
+    }
+
+    .creator-badge-name {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: var(--coral-deep);
+      letter-spacing: 0.4px;
+      direction: ltr;
+    }
+
+    #parts-screen,
+    #levels-screen,
+    #upgrades-screen {
+      z-index: 65;
+    }
+
+    .overlay-card {
+      position: relative;
+      background: linear-gradient(175deg, #fffefb 0%, #fdf2df 100%);
+      border: 1.5px solid rgba(133, 67, 24, 0.35);
+      border-radius: 30px;
+      padding: 22px 18px 20px;
+      width: 100%;
+      max-width: 374px;
+      max-height: 89dvh;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      box-shadow:
+        0 24px 50px rgba(24, 11, 4, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .start-card {
+      margin-top: auto;
+      margin-bottom: 10px;
+      padding: 20px 16px 18px;
+      background: linear-gradient(180deg, rgba(255, 253, 246, 0.96) 0%, rgba(252, 234, 204, 0.97) 100%);
+      border: 2px solid #b45309;
+      border-radius: 26px;
+      box-shadow:
+        0 18px 38px rgba(24, 11, 4, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .welcome-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 1.5px solid #b45309;
+      border-radius: 99px;
+      padding: 3px 13px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      margin: 0 auto 8px;
+      box-shadow: 0 3px 8px rgba(180, 83, 9, 0.22);
+    }
+
+    .start-vibe-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .vibe-chip {
+      background: #ffffff;
+      border: 1.5px solid rgba(133, 67, 24, 0.22);
+      border-radius: 14px;
+      padding: 5px 8px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: #5c2d10;
+    }
+
+    .start-pills-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .start-level-tag {
+      display: inline-flex;
+      align-items: center;
+      background: #fff4e8;
+      color: #9a3412;
+      border: 1px solid rgba(234, 88, 12, 0.3);
+      border-radius: 99px;
+      padding: 2px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .start-stars-tag {
+      display: inline-flex;
+      align-items: center;
+      background: #fefce8;
+      color: #854d0e;
+      border: 1px solid rgba(234, 179, 8, 0.38);
+      border-radius: 99px;
+      padding: 2px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .parts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+      text-align: right;
+    }
+
+    .part-card {
+      background: #ffffff;
+      border: 1.5px solid rgba(133, 67, 24, 0.24);
+      border-radius: 22px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(120, 53, 15, 0.08);
+    }
+
+    .part-card.locked-part {
+      background: #f6efe4;
+      border-color: rgba(120, 96, 70, 0.28);
+      opacity: 0.92;
+    }
+
+    .part-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .part-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .part-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: #fff7ed;
+      border: 1px solid rgba(234, 88, 12, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .part-name {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--text-ink);
+      display: block;
+    }
+
+    .part-sub {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: #7c3f18;
+      display: block;
+    }
+
+    .part-badge {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .part-badge.open {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .part-badge.locked {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .part-items-strip {
+      background: #fffaf2;
+      border: 1px dashed rgba(133, 67, 24, 0.25);
+      border-radius: 13px;
+      padding: 6px 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #5c2d10;
+    }
+
+    .part-req-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 13px;
+      padding: 6px 9px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: #991b1b;
+      line-height: 1.4;
+    }
+
+    .part-enter-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #fb923c 0%, #e05a1b 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 900;
+      padding: 9px 12px;
+      border: 1.5px solid #9a3412;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(224, 90, 27, 0.25);
+    }
+
+    .part-enter-btn:disabled {
+      background: #d6c7b2;
+      border-color: #9c866b;
+      color: #5e4c38;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .modal-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-bottom: 2px;
+    }
+
+    .close-x-btn {
+      position: absolute;
+      top: -2px;
+      right: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(153, 27, 27, 0.25);
+      background: #fef2f2;
+      color: #991b1b;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(153, 27, 27, 0.12);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .close-x-btn:active {
+      transform: scale(0.94);
+      background: #fee2e2;
+    }
+
+    .game-title {
+      font-size: 1.82rem;
+      font-weight: 900;
+      color: var(--coral-deep);
+      line-height: 1.18;
+      margin-bottom: 2px;
+    }
+
+    .modal-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--coral-deep);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .game-subtitle {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #7c3f18;
+      margin-bottom: 9px;
+    }
+
+    .upgrades-cash-banner {
+      background: #ecfdf5;
+      border: 1.5px solid rgba(21, 128, 61, 0.3);
+      color: #14532d;
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .upgrades-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      padding: 2px 2px 6px;
+      text-align: right;
+    }
+
+    .upgrade-card {
+      background: #ffffff;
+      border: 1.5px solid rgba(133, 67, 24, 0.22);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(120, 53, 15, 0.06);
+    }
+
+    .upgrade-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .upgrade-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .upgrade-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--text-ink);
+      display: block;
+    }
+
+    .upgrade-desc {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #7c3f18;
+      display: block;
+      line-height: 1.25;
+    }
+
+    .upgrade-buy-btn {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      border: 1.5px solid #14532d;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #14532d;
+    }
+
+    .upgrade-buy-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #14532d;
+    }
+
+    .upgrade-buy-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .upgrade-buy-btn.owned {
+      background: #fef9c3;
+      color: #854d0e;
+      border-color: #ca8a04;
+      box-shadow: none;
+    }
+
+    #levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px 8px;
+      overflow-y: auto;
+      padding: 8px 6px 12px;
+      flex: 1;
+      align-content: start;
+      scrollbar-width: thin;
+      scrollbar-color: #c27d38 transparent;
+    }
+
+    #levels-grid::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #levels-grid::-webkit-scrollbar-thumb {
+      background: #c27d38;
+      border-radius: 99px;
+    }
+
+    .lvl-circle {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 2px solid var(--caramel-border);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 0.96rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+      line-height: 1.05;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .lvl-circle.unlocked {
+      background: linear-gradient(180deg, #ffffff 0%, #ffe6b3 100%);
+      color: var(--text-ink);
+      box-shadow: 0 3px 0 var(--caramel-border);
+    }
+
+    .lvl-circle.unlocked:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--caramel-border);
+    }
+
+    .lvl-circle.completed {
+      background: linear-gradient(180deg, #fefce8 0%, #fde047 100%);
+      border-color: #854d0e;
+      color: #713f12;
+      box-shadow: 0 3px 0 #854d0e;
+    }
+
+    .lvl-circle.current-selected {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.7), 0 3px 0 #7c2d12;
+    }
+
+    .lvl-circle.locked {
+      background: linear-gradient(180deg, #f3e9db 0%, #dfd0ba 100%);
+      border-color: #a88d6e;
+      color: #856c50;
+      opacity: 0.82;
+      cursor: not-allowed;
+    }
+
+    .lvl-stars {
+      font-size: 0.56rem;
+      letter-spacing: -1px;
+      margin-top: 2px;
+      line-height: 1;
+    }
+
+    .lvl-sub {
+      font-size: 0.58rem;
+      font-weight: 900;
+      margin-top: 1px;
+    }
+
+    .done-stars-showcase {
+      font-size: 2.1rem;
+      letter-spacing: 4px;
+      margin: 2px 0 6px;
+      filter: drop-shadow(0 3px 4px rgba(180, 83, 9, 0.28));
+    }
+
+    .mission-reward-box {
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 163, 74, 0.35);
+      border-radius: 20px;
+      padding: 12px;
+      margin: 8px 0 14px;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.08);
+    }
+
+    .mission-reward-box strong {
+      display: block;
+      font-size: 1.45rem;
+      color: #15803d;
+      font-weight: 900;
+    }
+
+    .mission-reward-box span {
+      font-size: 0.8rem;
+      color: #4b5563;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #ff9e44 0%, #e05a1b 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 11px 14px;
+      border: 1.5px solid #9a3412;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow:
+        0 9px 20px rgba(224, 90, 27, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 4px 10px rgba(224, 90, 27, 0.25);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-ink);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border: 1.5px solid rgba(133, 67, 24, 0.28);
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(120, 53, 15, 0.07);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .secondary-btn:active {
+      transform: translateY(2px);
+      background: #fff7ed;
+    }
+
+    .stats-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid rgba(133, 67, 24, 0.2);
+      border-radius: 18px;
+      padding: 10px 6px;
+      margin: 12px 0;
+    }
+
+    .stat-col span {
+      display: block;
+      font-size: 0.7rem;
+      color: #78350f;
+      font-weight: 700;
+    }
+
+    .stat-col strong {
+      font-size: 1.2rem;
+      color: var(--coral-deep);
+      font-weight: 900;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <div class="bakery-tiles"></div>
+    <div class="bakery-awning"></div>
+    <div class="bakery-wall-decor">
+      <div class="oven-window">🔥</div>
+      <div class="wall-shelf"></div>
+    </div>
+
+    <button id="top-left-mute-btn" type="button" aria-label="كتم أو تشغيل الصوت">🔊</button>
+
+    <header id="hud">
+      <button id="open-levels-btn" class="hud-pill level-btn-pill" title="قائمة المستويات">
+        <span>📋</span>
+        <span id="level-val">1</span><span>/80</span>
+      </button>
+
+      <button id="open-upgrades-btn" class="hud-pill" title="تجديد الدكانة">
+        <span>🛠️</span>
+        <span>تجديد</span>
+      </button>
+
+      <div class="hud-pill cash-pill" title="درج الكاشير">
+        <span>💵</span>
+        <span id="cash-val">0</span><span>ج</span>
+      </div>
+
+      <div class="hud-pill" title="النقاط">
+        <span>⭐</span>
+        <span id="score-val">0</span>
+      </div>
+
+      <div class="hud-pill" title="سمعة الدكانة">
+        <div class="hearts-box" id="hearts-container">
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="mission-bar">
+      <div class="mission-top">
+        <span id="mission-text">مهمة الليفل: بع 6 طلبات</span>
+        <span id="mission-count">0 / 6</span>
+      </div>
+      <div class="mission-meter">
+        <div id="mission-meter-fill" class="mission-meter-fill"></div>
+      </div>
+    </div>
+
+    <main id="queue-stage">
+      <div class="floor-guide"></div>
+
+      <div id="paper-bag-station">
+        <div class="paper-bag-icon">🛍️</div>
+        <span class="paper-bag-label">تغليف</span>
+      </div>
+
+      <div id="queue-row"></div>
+
+      <div id="line-cutter" role="button" aria-label="رجّع الزبون المشاغب للطابور">
+        <div class="cutter-badge">🚨 بيقطع الطابور!</div>
+        <div class="cutter-tap-hint">اضغط عليه ليرجع!</div>
+        <div id="cutter-avatar"></div>
+      </div>
+    </main>
+
+    <section id="bakery-counter">
+      <div class="counter-header">
+        <span class="counter-trim" id="counter-trim-label">🧺 ترابيزة العرض — غلّف وحاسب الزبون</span>
+        <button id="quick-rebake-btn" type="button" title="تسريع الفرن فوراً (-4 نقاط)">🔥 خبز سريع (-4)</button>
+      </div>
+      <div class="display-table-surface">
+        <div id="items-grid"></div>
+      </div>
+    </section>
+
+    <!-- شاشة البداية بخلفية الديزاين المرفق -->
+    <div id="start-screen" class="overlay-screen">
+      <div class="creator-badge-box" aria-label="صانع اللعبة">
+        <span class="creator-badge-title">صانع اللعبة:</span>
+        <span class="creator-badge-name">BY.YOUSSEF_LASHEEN</span>
+      </div>
+
+      <div class="overlay-card start-card">
+        <div class="welcome-ribbon">✨ دكانة الحارة • 80 مستوى</div>
+        <h1 class="game-title">الدكانة</h1>
+        <p class="game-subtitle">غلّف الطلبات بسرعة، احسب الباقي، وكبّر دكانتك</p>
+
+        <div class="start-vibe-chips">
+          <div class="vibe-chip">🥖 الجزء 1: مخبوزات</div>
+          <div class="vibe-chip">☕ الجزء 2: كافيه وعصائر</div>
+        </div>
+
+        <div class="start-pills-row">
+          <span class="start-level-tag" id="start-current-lvl-badge">ليفل 1 / 80</span>
+          <span class="start-stars-tag" id="start-total-stars-badge">0 ⭐ • 0 نجوم</span>
+        </div>
+
+        <button id="start-btn" class="primary-btn">خش هتجيبك 🔥</button>
+      </div>
+    </div>
+
+    <!-- شاشة اختيار الجزئين -->
+    <div id="parts-screen" class="overlay-screen hidden">
+      <div class="overlay-card">
+        <div class="modal-header">
+          <h2 class="modal-title">اختر الجزء</h2>
+          <button id="close-parts-btn" class="close-x-btn" type="button" aria-label="إغلاق الجزئين">✕</button>
+        </div>
+        <p class="game-subtitle" id="parts-points-summary">نقاطك الحالية: 0 ⭐ • كل جزء 40 مستوى</p>
+        <div class="parts-list" id="parts-list"></div>
+      </div>
+    </div>
+
+    <!-- شاشة المستويات -->
+    <div id="levels-screen" class="overlay-screen hidden">
+      <div class="overlay-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="levels-modal-title">المستويات</h2>
+          <button id="close-levels-btn" class="close-x-btn" type="button" aria-label="إغلاق القائمة">✕</button>
+        </div>
+        <p class="game-subtitle" id="levels-modal-subtitle">اختر المستوى الذي تريد اللعب فيه</p>
+        <div id="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- شاشة التجديد -->
+    <div id="upgrades-screen" class="overlay-screen hidden">
+      <div class="overlay-card">
+        <div class="modal-header">
+          <h2 class="modal-title">تجديد الدكانة</h2>
+          <button id="close-upgrades-btn" class="close-x-btn" type="button" aria-label="إغلاق التجديد">✕</button>
+        </div>
+        <div class="upgrades-cash-banner" id="upgrades-cash-display">رصيد الكاشير: 0 ج</div>
+        <div class="upgrades-list" id="upgrades-list"></div>
+      </div>
+    </div>
+
+    <!-- شاشة إتمام المهمة -->
+    <div id="mission-complete-screen" class="overlay-screen hidden">
+      <div class="overlay-card">
+        <div class="done-stars-showcase" id="done-stars-display">⭐⭐⭐</div>
+        <h2 class="modal-title" id="done-level-title">تمت المهمة!</h2>
+        <p class="game-subtitle" id="done-unlock-note">أنجزت مهمة المستوى بنجاح</p>
+
+        <div class="mission-reward-box">
+          <strong id="done-points-earned">+25 نقطة</strong>
+          <span id="done-total-score">إجمالي النقاط: 25 | الكاشير: 50 ج</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="next-level-btn" class="primary-btn">المستوى التالي ➡️</button>
+          <button id="done-upgrades-btn" class="secondary-btn">تجديد الدكانة 🛠️</button>
+          <button id="done-levels-list-btn" class="secondary-btn">الجزئين والمستويات</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة نهاية الوردية -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+      <div class="overlay-card">
+        <div style="font-size: 2.7rem; margin-bottom: 4px;">😵‍💫🥐</div>
+        <h2 class="modal-title" id="gameover-title">انتهت الوردية!</h2>
+        <p class="game-subtitle" id="gameover-reason">الزبائن غضبوا وانخفضت سمعة الدكانة</p>
+
+        <div class="stats-box">
+          <div class="stat-col">
+            <span>المستوى</span>
+            <strong id="final-level">1</strong>
+          </div>
+          <div class="stat-col">
+            <span>الكاشير</span>
+            <strong id="final-cash">0 ج</strong>
+          </div>
+          <div class="stat-col">
+            <span>النقاط</span>
+            <strong id="final-stars">0⭐</strong>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="restart-btn" class="primary-btn">إعادة المستوى 🔄</button>
+          <button id="gameover-upgrades-btn" class="secondary-btn">تجديد الدكانة 🛠️</button>
+          <button id="gameover-levels-btn" class="secondary-btn">الجزئين والمستويات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_LEVEL = 80;
+    const PART_TWO_START_LEVEL = 41;
+    const PART_TWO_REQUIRED_POINTS = 180;
+    const MAX_TABLE_STOCK = 4;
+    const QUICK_REBAKE_COST = 4;
+    const BASE_BAKE_DURATION_SEC = 4.0;
+    const FAST_BAKE_DURATION_SEC = 2.2;
+
+    const VENUE_UPGRADES = [
+      {
+        id: 'fastOven',
+        title: 'فرن حجري سريع',
+        desc: 'يقلل وقت التجهيز من 4ث إلى 2.2ث',
+        icon: '🔥',
+        cost: 60
+      },
+      {
+        id: 'vipQueue',
+        title: 'طابور VIP منظّم',
+        desc: 'يبطّئ نفاد صبر الزبائن في الطابور',
+        icon: '🪑',
+        cost: 90
+      },
+      {
+        id: 'fancyDecor',
+        title: 'ديكور وإضاءة الدكانة',
+        desc: 'يجمّل المكان ويزيد +2 نقطة على كل بيع',
+        icon: '✨',
+        cost: 120
+      }
+    ];
+
+    const PART_1_ITEMS = [
+      { id: 'baladi', name: 'رغيف بلدي', emoji: '🥖', price: 5, unlockLevel: 1 },
+      { id: 'croissant', name: 'كرواسون', emoji: '🥐', price: 12, unlockLevel: 1 },
+      { id: 'pie', name: 'فطيرة', emoji: '🥧', price: 15, unlockLevel: 1 },
+      { id: 'donut', name: 'دونات', emoji: '🍩', price: 10, unlockLevel: 1 },
+      { id: 'toast', name: 'توست', emoji: '🍞', price: 14, unlockLevel: 5 },
+      { id: 'choc_croissant', name: 'كرواسون شوكو', emoji: '🍫', price: 18, unlockLevel: 12 },
+      { id: 'cake', name: 'كيكة', emoji: '🍰', price: 25, unlockLevel: 20 }
+    ];
+
+    const PART_2_ITEMS = [
+      { id: 'espresso', name: 'قهوة ساخنة', emoji: '☕', price: 15, unlockLevel: 41 },
+      { id: 'orange_juice', name: 'عصير برتقال', emoji: '🍊', price: 14, unlockLevel: 41 },
+      { id: 'mint_tea', name: 'شاي بالنعناع', emoji: '🍵', price: 12, unlockLevel: 41 },
+      { id: 'iced_coffee', name: 'آيس كوفي', emoji: '🧋', price: 22, unlockLevel: 41 },
+      { id: 'milkshake', name: 'ميلك شيك', emoji: '🥛', price: 24, unlockLevel: 46 },
+      { id: 'fruit_smoothie', name: 'سموذي فواكه', emoji: '🥤', price: 26, unlockLevel: 54 },
+      { id: 'matcha_latte', name: 'لاتيه مثلج', emoji: '🧊', price: 30, unlockLevel: 62 }
+    ];
+
+    function getItemsForLevel(lvl) {
+      return lvl >= PART_TWO_START_LEVEL ? PART_2_ITEMS : PART_1_ITEMS;
+    }
+
+    function getCustomerBanknote(price) {
+      if (price <= 5) return Math.random() < 0.5 ? 10 : 20;
+      if (price <= 15) return Math.random() < 0.6 ? 20 : 50;
+      return Math.random() < 0.65 ? 50 : 100;
+    }
+
+    class BakeryAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playCashRegisterAndBag() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(1568, now);
+        osc2.frequency.setValueAtTime(3136, now + 0.04);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc1.start(now);
+        osc2.start(now + 0.04);
+        osc1.stop(now + 0.42);
+        osc2.stop(now + 0.42);
+      }
+
+      playMissionDoneFanfare() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.28);
+        });
+      }
+
+      playErrorThud() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(155, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.26);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+
+      playSendBackWhistle() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.26);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+
+      playOvenChime() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.2, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.34);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.34);
+        });
+      }
+    }
+
+    const sfx = new BakeryAudio();
+
+    const CHARACTER_STYLES = [
+      {
+        gender: 'male',
+        ageGroup: 'adult',
+        skinTop: '#f3c39b',
+        skinMid: '#e2a779',
+        skinShade: '#be7f52',
+        shirtTop: '#2563eb',
+        shirtBot: '#1e3a8a',
+        sleeveTop: '#1d4ed8',
+        sleeveBot: '#172554',
+        collar: '#dbeafe',
+        hairTop: '#332218',
+        hairBot: '#19100b',
+        iris: '#3b2414',
+        hairStyle: 'short',
+        beard: 'stubble',
+        accessory: 'cap',
+        shoulderWidth: 58,
+        scaleY: 1.03,
+        headScale: 1.0
+      },
+      {
+        gender: 'female',
+        ageGroup: 'adult',
+        skinTop: '#fae0c8',
+        skinMid: '#eec29e',
+        skinShade: '#cc966e',
+        shirtTop: '#be185d',
+        shirtBot: '#831843',
+        sleeveTop: '#db2777',
+        sleeveBot: '#831843',
+        collar: '#fce7f3',
+        hairTop: '#5c2d18',
+        hairBot: '#2e1409',
+        iris: '#422817',
+        hairStyle: 'longWaves',
+        beard: 'none',
+        accessory: 'earrings',
+        shoulderWidth: 48,
+        scaleY: 0.96,
+        headScale: 0.98
+      },
+      {
+        gender: 'male',
+        ageGroup: 'senior',
+        skinTop: '#e6b89c',
+        skinMid: '#cf9b7c',
+        skinShade: '#a67255',
+        shirtTop: '#78716c',
+        shirtBot: '#44403c',
+        sleeveTop: '#a8a29e',
+        sleeveBot: '#57534e',
+        collar: '#f5f5f4',
+        hairTop: '#d6d3d1',
+        hairBot: '#9ca3af',
+        iris: '#374151',
+        hairStyle: 'sidePart',
+        beard: 'stubble',
+        accessory: 'glasses',
+        shoulderWidth: 56,
+        scaleY: 0.97,
+        headScale: 1.0
+      },
+      {
+        gender: 'female',
+        ageGroup: 'senior',
+        skinTop: '#f2ccb3',
+        skinMid: '#deb092',
+        skinShade: '#b58467',
+        shirtTop: '#4f46e5',
+        shirtBot: '#312e81',
+        sleeveTop: '#6366f1',
+        sleeveBot: '#3730a3',
+        collar: '#e0e7ff',
+        hairTop: '#e5e7eb',
+        hairBot: '#9ca3af',
+        iris: '#3b2414',
+        hairStyle: 'hijab',
+        beard: 'none',
+        accessory: 'none',
+        shoulderWidth: 50,
+        scaleY: 0.95,
+        headScale: 1.0
+      },
+      {
+        gender: 'male',
+        ageGroup: 'young',
+        skinTop: '#f6cca5',
+        skinMid: '#e4ae82',
+        skinShade: '#bf8457',
+        shirtTop: '#ea580c',
+        shirtBot: '#9a3412',
+        sleeveTop: '#f97316',
+        sleeveBot: '#9a3412',
+        collar: '#ffedd5',
+        hairTop: '#29170d',
+        hairBot: '#140b06',
+        iris: '#2c3e50',
+        hairStyle: 'fade',
+        beard: 'none',
+        accessory: 'none',
+        shoulderWidth: 54,
+        scaleY: 1.02,
+        headScale: 0.97
+      },
+      {
+        gender: 'female',
+        ageGroup: 'young',
+        skinTop: '#e3ab7e',
+        skinMid: '#ce9163',
+        skinShade: '#a6693e',
+        shirtTop: '#0d9488',
+        shirtBot: '#115e59',
+        sleeveTop: '#14b8a6',
+        sleeveBot: '#115e59',
+        collar: '#ccfbf1',
+        hairTop: '#292524',
+        hairBot: '#141211',
+        iris: '#3b2414',
+        hairStyle: 'ponytail',
+        beard: 'none',
+        accessory: 'earrings',
+        shoulderWidth: 46,
+        scaleY: 0.97,
+        headScale: 0.97
+      },
+      {
+        gender: 'male',
+        ageGroup: 'child',
+        skinTop: '#f7d2b0',
+        skinMid: '#e6b68c',
+        skinShade: '#c28c61',
+        shirtTop: '#16a34a',
+        shirtBot: '#14532d',
+        sleeveTop: '#22c55e',
+        sleeveBot: '#15803d',
+        collar: '#dcfce7',
+        hairTop: '#3b2314',
+        hairBot: '#1e1109',
+        iris: '#291a10',
+        hairStyle: 'short',
+        beard: 'none',
+        accessory: 'cap',
+        shoulderWidth: 44,
+        scaleY: 0.85,
+        headScale: 1.12
+      },
+      {
+        gender: 'female',
+        ageGroup: 'child',
+        skinTop: '#fce4ce',
+        skinMid: '#f0c6a3',
+        skinShade: '#cb9872',
+        shirtTop: '#e11d48',
+        shirtBot: '#881337',
+        sleeveTop: '#f43f5e',
+        sleeveBot: '#9f1239',
+        collar: '#ffe4e6',
+        hairTop: '#5c2d18',
+        hairBot: '#2e1409',
+        iris: '#422817',
+        hairStyle: 'ponytail',
+        beard: 'none',
+        accessory: 'none',
+        shoulderWidth: 42,
+        scaleY: 0.84,
+        headScale: 1.12
+      }
+    ];
+
+    let svgDefCounter = 1;
+
+    function createCharacterSVG(style, mood) {
+      const uid = `hum_${svgDefCounter++}`;
+      const halfShoulder = (style.shoulderWidth || 52) / 2;
+      const leftShoulder = 40 - halfShoulder;
+      const rightShoulder = 40 + halfShoulder;
+      const isSenior = style.ageGroup === 'senior';
+      const isChild = style.ageGroup === 'child';
+
+      const skinTop = mood === 'angry' ? '#f6b3a8' : style.skinTop;
+      const skinMid = mood === 'angry' ? '#e5887a' : style.skinMid;
+      const skinShade = mood === 'angry' ? '#bd5648' : style.skinShade;
+
+      let backHair = '';
+      if (style.gender === 'female') {
+        if (style.hairStyle === 'longWaves') {
+          backHair = `
+            <path d="M18 33 C13 54, 14 78, 21 89 L59 89 C66 78, 67 54, 62 33 Z" fill="url(#${uid}_hair)"/>
+            <path d="M21 44 C19 60, 20 76, 24 87" stroke="rgba(255,255,255,0.12)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M59 44 C61 60, 60 76, 56 87" stroke="rgba(0,0,0,0.22)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          `;
+        } else if (style.hairStyle === 'hijab') {
+          backHair = `
+            <path d="M15 38 C14 60, 20 82, 40 86 C60 82, 66 60, 65 38 C65 18, 15 18, 15 38 Z" fill="url(#${uid}_scarf)"/>
+          `;
+        } else if (style.hairStyle === 'ponytail') {
+          backHair = `
+            <path d="M56 23 C70 28, 72 52, 63 67 C61 52, 58 38, 53 29 Z" fill="url(#${uid}_hair)"/>
+          `;
+        }
+      }
+
+      let frontHair = '';
+      if (style.hairStyle === 'hijab') {
+        frontHair = `
+          <path d="M17 37 C17 17, 63 17, 63 37 C59 25, 48 22, 40 22 C32 22, 21 25, 17 37 Z" fill="url(#${uid}_scarf)"/>
+          <path d="M21 60 C27 68, 53 68, 59 60 C55 74, 25 74, 21 60 Z" fill="url(#${uid}_scarf)"/>
+        `;
+      } else if (style.hairStyle === 'short' || style.hairStyle === 'sidePart') {
+        frontHair = `
+          <path d="M19 36 C19 16, 61 16, 61 36 C55 24, 44 21, 21 28 Z" fill="url(#${uid}_hair)"/>
+          <path d="M25 22 Q40 18 53 23" stroke="rgba(255,255,255,0.14)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (style.hairStyle === 'fade') {
+        frontHair = `
+          <path d="M20 34 C21 17, 59 17, 60 34 C51 25, 29 25, 20 34 Z" fill="url(#${uid}_hair)"/>
+        `;
+      } else if (style.gender === 'female') {
+        frontHair = `
+          <path d="M19 37 C19 17, 61 17, 61 37 C53 25, 42 25, 40 31 C36 25, 26 26, 19 37 Z" fill="url(#${uid}_hair)"/>
+          <path d="M25 22 Q39 18 54 22" stroke="rgba(255,255,255,0.16)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        `;
+      }
+
+      let beardDetail = '';
+      if (style.gender === 'male' && style.beard === 'stubble') {
+        beardDetail = `
+          <path d="M23 45 C25 59, 55 59, 57 45" fill="none" stroke="${style.hairBot}" stroke-width="5.5" stroke-linecap="round" opacity="0.22"/>
+        `;
+      } else if (style.gender === 'male' && style.beard === 'goatee') {
+        beardDetail = `
+          <path d="M32 52 Q40 60 48 52 Q40 56 32 52 Z" fill="${style.hairBot}" opacity="0.62"/>
+        `;
+      }
+
+      let accessoryDetail = '';
+      if (style.accessory === 'cap') {
+        accessoryDetail = `
+          <path d="M19 23 C23 9, 57 9, 61 23 Z" fill="#c2410c"/>
+          <path d="M14 22 Q30 18 45 23" fill="none" stroke="#7c2d12" stroke-width="4.2" stroke-linecap="round"/>
+        `;
+      } else if (style.accessory === 'glasses') {
+        accessoryDetail = `
+          <rect x="22.5" y="33.5" width="13.5" height="9.5" rx="3.2" fill="rgba(255,255,255,0.16)" stroke="#3f2e21" stroke-width="1.5"/>
+          <rect x="44" y="33.5" width="13.5" height="9.5" rx="3.2" fill="rgba(255,255,255,0.16)" stroke="#3f2e21" stroke-width="1.5"/>
+          <line x1="36" y1="38" x2="44" y2="38" stroke="#3f2e21" stroke-width="1.6"/>
+        `;
+      } else if (style.accessory === 'earrings') {
+        accessoryDetail = `
+          <circle cx="17.5" cy="46.5" r="2.3" fill="#f59e0b"/>
+          <circle cx="62.5" cy="46.5" r="2.3" fill="#f59e0b"/>
+        `;
+      }
+
+      const ageLines = isSenior
+        ? `
+          <path d="M25 27.5 Q29.5 26 34 27.5" stroke="${skinShade}" stroke-width="1.2" fill="none" opacity="0.55"/>
+          <path d="M46 27.5 Q50.5 26 55 27.5" stroke="${skinShade}" stroke-width="1.2" fill="none" opacity="0.55"/>
+          <path d="M26 47.5 Q24.5 51 26.5 53.5" stroke="${skinShade}" stroke-width="1.2" fill="none" opacity="0.45"/>
+          <path d="M54 47.5 Q55.5 51 53.5 53.5" stroke="${skinShade}" stroke-width="1.2" fill="none" opacity="0.45"/>
+        `
+        : '';
+
+      const noseDetail = `
+        <path d="M40 35.5 L38.6 43.2 Q40.4 44.6 42.2 43.2" fill="none" stroke="${skinShade}" stroke-width="1.9" stroke-linecap="round"/>
+        <ellipse cx="40.3" cy="43.2" rx="2.4" ry="1.2" fill="${skinShade}" opacity="0.35"/>
+      `;
+
+      const cheekBlush = style.gender === 'female' || isChild || mood === 'happy'
+        ? `<ellipse cx="25.5" cy="44" rx="4.5" ry="2.4" fill="#e11d48" opacity="${isChild ? '0.24' : '0.16'}"/>
+           <ellipse cx="54.5" cy="44" rx="4.5" ry="2.4" fill="#e11d48" opacity="${isChild ? '0.24' : '0.16'}"/>`
+        : '';
+
+      const browColor = style.hairBot;
+      const lipColor = style.gender === 'female' ? '#b85a62' : '#9c5649';
+
+      let brows = '';
+      let eyes = '';
+      let mouth = '';
+
+      if (mood === 'happy') {
+        brows = `
+          <path d="M23.5 31 Q29 28 34.5 31" stroke="${browColor}" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+          <path d="M45.5 31 Q51 28 56.5 31" stroke="${browColor}" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+        `;
+        eyes = `
+          <ellipse cx="29.5" cy="37.5" rx="4.2" ry="2.8" fill="#ffffff"/>
+          <circle cx="29.5" cy="37.5" r="2.3" fill="${style.iris}"/>
+          <circle cx="29.5" cy="37.5" r="1.1" fill="#111111"/>
+          <circle cx="30.4" cy="36.6" r="0.8" fill="#ffffff"/>
+          <path d="M25.3 36.8 Q29.5 34.2 33.7 36.8" stroke="#2d1a0e" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+
+          <ellipse cx="50.5" cy="37.5" rx="4.2" ry="2.8" fill="#ffffff"/>
+          <circle cx="50.5" cy="37.5" r="2.3" fill="${style.iris}"/>
+          <circle cx="50.5" cy="37.5" r="1.1" fill="#111111"/>
+          <circle cx="51.4" cy="36.6" r="0.8" fill="#ffffff"/>
+          <path d="M46.3 36.8 Q50.5 34.2 54.7 36.8" stroke="#2d1a0e" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        `;
+        mouth = `
+          <path d="M33 49 Q40 55.2 47 49" fill="none" stroke="${lipColor}" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M35.5 50 Q40 53.2 44.5 50" fill="#ffffff" opacity="0.85"/>
+        `;
+      } else if (mood === 'waiting') {
+        brows = `
+          <path d="M23.5 31.5 Q29 30.2 34.5 31.5" stroke="${browColor}" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+          <path d="M45.5 31.5 Q51 30.2 56.5 31.5" stroke="${browColor}" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+        `;
+        eyes = `
+          <ellipse cx="29.5" cy="37.5" rx="4.1" ry="2.7" fill="#ffffff"/>
+          <circle cx="29.5" cy="37.5" r="2.2" fill="${style.iris}"/>
+          <circle cx="29.5" cy="37.5" r="1.1" fill="#111111"/>
+          <circle cx="30.3" cy="36.7" r="0.75" fill="#ffffff"/>
+          <path d="M25.4 36.8 Q29.5 34.5 33.6 36.8" stroke="#2d1a0e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+          <ellipse cx="50.5" cy="37.5" rx="4.1" ry="2.7" fill="#ffffff"/>
+          <circle cx="50.5" cy="37.5" r="2.2" fill="${style.iris}"/>
+          <circle cx="50.5" cy="37.5" r="1.1" fill="#111111"/>
+          <circle cx="51.3" cy="36.7" r="0.75" fill="#ffffff"/>
+          <path d="M46.4 36.8 Q50.5 34.5 54.6 36.8" stroke="#2d1a0e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M34.5 50 Q40 51.3 45.5 50" fill="none" stroke="${lipColor}" stroke-width="2.3" stroke-linecap="round"/>`;
+      } else if (mood === 'impatient') {
+        brows = `
+          <line x1="23.5" y1="29.8" x2="34.5" y2="33" stroke="${browColor}" stroke-width="2.3" stroke-linecap="round"/>
+          <line x1="56.5" y1="29.8" x2="45.5" y2="33" stroke="${browColor}" stroke-width="2.3" stroke-linecap="round"/>
+        `;
+        eyes = `
+          <ellipse cx="29.5" cy="38" rx="4" ry="2.4" fill="#ffffff"/>
+          <circle cx="29.5" cy="38" r="2.1" fill="${style.iris}"/>
+          <circle cx="29.5" cy="38" r="1" fill="#111111"/>
+
+          <ellipse cx="50.5" cy="38" rx="4" ry="2.4" fill="#ffffff"/>
+          <circle cx="50.5" cy="38" r="2.1" fill="${style.iris}"/>
+          <circle cx="50.5" cy="38" r="1" fill="#111111"/>
+        `;
+        mouth = `<path d="M34.5 51.8 Q40 48.5 45.5 51.8" fill="none" stroke="${lipColor}" stroke-width="2.3" stroke-linecap="round"/>`;
+      } else if (mood === 'angry') {
+        brows = `
+          <line x1="23" y1="28.8" x2="35" y2="34" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="57" y1="28.8" x2="45" y2="34" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>
+        `;
+        eyes = `
+          <ellipse cx="29.5" cy="38.2" rx="4" ry="2.3" fill="#ffffff"/>
+          <circle cx="29.5" cy="38.2" r="2.1" fill="#7f1d1d"/>
+          <ellipse cx="50.5" cy="38.2" rx="4" ry="2.3" fill="#ffffff"/>
+          <circle cx="50.5" cy="38.2" r="2.1" fill="#7f1d1d"/>
+        `;
+        mouth = `<path d="M33.5 53 Q40 46.8 46.5 53" fill="none" stroke="#881337" stroke-width="2.5" stroke-linecap="round"/>`;
+      } else if (mood === 'sneaky') {
+        brows = `
+          <path d="M23 32 Q29 27.5 35 33" stroke="${browColor}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+          <path d="M45 33 Q51 27.5 57 32" stroke="${browColor}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        `;
+        eyes = `
+          <ellipse cx="29.5" cy="37.8" rx="4" ry="2.2" fill="#ffffff"/>
+          <circle cx="30.6" cy="37.8" r="2" fill="${style.iris}"/>
+          <ellipse cx="50.5" cy="37.8" rx="4" ry="2.2" fill="#ffffff"/>
+          <circle cx="51.6" cy="37.8" r="2" fill="${style.iris}"/>
+        `;
+        mouth = `<path d="M32.5 49.5 Q42 54.8 49.5 47.5" fill="none" stroke="${lipColor}" stroke-width="2.3" stroke-linecap="round"/>`;
+      }
+
+      const outfitCollar = style.gender === 'female'
+        ? `<path d="M32 72 Q40 83 48 72 L45 70 Q40 78 35 70 Z" fill="${style.collar}" opacity="0.85"/>`
+        : `<path d="M32 71 L40 81 L48 71 L45 69 L40 76 L35 69 Z" fill="${style.collar}" opacity="0.88"/>`;
+
+      const leftArmX = leftShoulder - 3;
+      const rightArmX = rightShoulder - 5;
+      const handLeftX = leftArmX + 4;
+      const handRightX = rightArmX + 4;
+
+      return `
+        <svg width="82" height="98" viewBox="0 0 80 104" xmlns="http://www.w3.org/2000/svg" style="transform: scaleY(${style.scaleY || 1});">
+          <defs>
+            <radialGradient id="${uid}_face" cx="44%" cy="34%" r="62%">
+              <stop offset="0%" stop-color="${skinTop}"/>
+              <stop offset="68%" stop-color="${skinMid}"/>
+              <stop offset="100%" stop-color="${skinShade}"/>
+            </radialGradient>
+            <linearGradient id="${uid}_shirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${style.shirtTop}"/>
+              <stop offset="100%" stop-color="${style.shirtBot}"/>
+            </linearGradient>
+            <linearGradient id="${uid}_sleeve" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${style.sleeveTop}"/>
+              <stop offset="100%" stop-color="${style.sleeveBot}"/>
+            </linearGradient>
+            <linearGradient id="${uid}_hair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${style.hairTop}"/>
+              <stop offset="100%" stop-color="${style.hairBot}"/>
+            </linearGradient>
+            <linearGradient id="${uid}_scarf" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f3e8ff"/>
+              <stop offset="100%" stop-color="#c4b5fd"/>
+            </linearGradient>
+          </defs>
+
+          ${backHair}
+
+          <rect x="34.5" y="57" width="11" height="16" rx="4" fill="${skinShade}"/>
+          <ellipse cx="40" cy="61" rx="6.5" ry="3.2" fill="rgba(45, 20, 8, 0.25)"/>
+
+          <g class="arm-left-group">
+            <rect x="${leftArmX}" y="73" width="8" height="17" rx="4" fill="url(#${uid}_sleeve)"/>
+            <ellipse cx="${handLeftX}" cy="92" rx="4.2" ry="4.6" fill="${skinMid}"/>
+          </g>
+
+          <g class="arm-right-group">
+            <rect x="${rightArmX}" y="73" width="8" height="17" rx="4" fill="url(#${uid}_sleeve)"/>
+            <ellipse cx="${handRightX}" cy="92" rx="4.2" ry="4.6" fill="${skinMid}"/>
+          </g>
+
+          <path d="M${leftShoulder} 102 C${leftShoulder} 73, ${rightShoulder} 73, ${rightShoulder} 102 Z" fill="url(#${uid}_shirt)"/>
+          <path d="M${leftShoulder + 6} 102 C${leftShoulder + 7} 79, ${rightShoulder - 7} 79, ${rightShoulder - 6} 102" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+          ${outfitCollar}
+
+          <g transform="translate(40, 41) scale(${style.headScale || 1}) translate(-40, -41)">
+            <ellipse cx="18" cy="40.5" rx="3.4" ry="5.6" fill="${skinShade}"/>
+            <ellipse cx="62" cy="40.5" rx="3.4" ry="5.6" fill="${skinShade}"/>
+
+            <path d="M20 36 C20 20, 60 20, 60 36 C60 52, 51 62.5, 40 62.5 C29 62.5, 20 52, 20 36 Z" fill="url(#${uid}_face)"/>
+            <ellipse cx="35" cy="27" rx="8" ry="3.2" fill="rgba(255,255,255,0.2)"/>
+
+            ${ageLines}
+            ${cheekBlush}
+            ${beardDetail}
+            ${noseDetail}
+            ${brows}
+            ${eyes}
+            ${mouth}
+            ${frontHair}
+            ${accessoryDetail}
+          </g>
+        </svg>
+        <div class="received-bag-prop">🛍️</div>
+      `;
+    }
+
+    const savedUnlocked = Math.min(MAX_LEVEL, Math.max(1, parseInt(localStorage.getItem('bakery_unlocked_lvl') || '1', 10)));
+    const savedCompleted = JSON.parse(localStorage.getItem('bakery_completed_lvls') || '[]');
+    const savedStarsMap = JSON.parse(localStorage.getItem('bakery_level_stars') || '{}');
+    savedCompleted.forEach((lvl) => {
+      if (!savedStarsMap[lvl]) savedStarsMap[lvl] = 3;
+    });
+    const savedScore = parseInt(localStorage.getItem('bakery_total_score') || '0', 10);
+    const savedCash = parseInt(localStorage.getItem('bakery_total_cash') || '0', 10);
+    const savedUpgrades = JSON.parse(localStorage.getItem('bakery_venue_upgrades') || '{}');
+
+    const state = {
+      running: false,
+      inActiveSession: false,
+      selectedPart: 1,
+      level: savedUnlocked,
+      unlockedLevel: savedUnlocked,
+      completedLevels: new Set(savedCompleted),
+      levelStars: savedStarsMap,
+      score: savedScore,
+      cash: savedCash,
+      upgrades: {
+        fastOven: Boolean(savedUpgrades.fastOven),
+        vipQueue: Boolean(savedUpgrades.vipQueue),
+        fancyDecor: Boolean(savedUpgrades.fancyDecor)
+      },
+      streak: 0,
+      missionDoneCount: 0,
+      missionTarget: 6,
+      missionPointsEarned: 0,
+      lives: 3,
+      tableStock: {},
+      bakeTimers: {},
+      restockTimer: 0,
+      queue: [],
+      lineCutter: {
+        active: false,
+        timer: 0,
+        cooldown: 6.0,
+        style: CHARACTER_STYLES[0]
+      },
+      lastTimestamp: 0,
+      nextId: 1
+    };
+
+    const shellEl = document.getElementById('game-shell');
+    const levelValEl = document.getElementById('level-val');
+    const cashValEl = document.getElementById('cash-val');
+    const scoreValEl = document.getElementById('score-val');
+    const startLvlBadgeEl = document.getElementById('start-current-lvl-badge');
+    const startStarsBadgeEl = document.getElementById('start-total-stars-badge');
+    const counterTrimLabelEl = document.getElementById('counter-trim-label');
+    const missionTextEl = document.getElementById('mission-text');
+    const missionCountEl = document.getElementById('mission-count');
+    const missionMeterFillEl = document.getElementById('mission-meter-fill');
+    const heartsContainerEl = document.getElementById('hearts-container');
+    const queueRowEl = document.getElementById('queue-row');
+    const paperBagEl = document.getElementById('paper-bag-station');
+    const itemsGridEl = document.getElementById('items-grid');
+    const quickRebakeBtnEl = document.getElementById('quick-rebake-btn');
+    const lineCutterEl = document.getElementById('line-cutter');
+    const cutterAvatarEl = document.getElementById('cutter-avatar');
+
+    const startScreenEl = document.getElementById('start-screen');
+    const partsScreenEl = document.getElementById('parts-screen');
+    const partsListEl = document.getElementById('parts-list');
+    const partsPointsSummaryEl = document.getElementById('parts-points-summary');
+    const levelsScreenEl = document.getElementById('levels-screen');
+    const levelsModalTitleEl = document.getElementById('levels-modal-title');
+    const levelsModalSubtitleEl = document.getElementById('levels-modal-subtitle');
+    const upgradesScreenEl = document.getElementById('upgrades-screen');
+    const upgradesListEl = document.getElementById('upgrades-list');
+    const upgradesCashDisplayEl = document.getElementById('upgrades-cash-display');
+    const levelsGridEl = document.getElementById('levels-grid');
+    const missionCompleteScreenEl = document.getElementById('mission-complete-screen');
+    const gameoverScreenEl = document.getElementById('gameover-screen');
+
+    function isPartTwoUnlocked() {
+      const finishedPartOne = state.completedLevels.has(40) || state.unlockedLevel > 40;
+      return finishedPartOne && state.score >= PART_TWO_REQUIRED_POINTS;
+    }
+
+    function applyVenueVisuals() {
+      shellEl.classList.toggle('oven-upgraded', state.upgrades.fastOven);
+      shellEl.classList.toggle('decor-upgraded', state.upgrades.fancyDecor);
+      shellEl.classList.toggle('part-two-theme', state.level >= PART_TWO_START_LEVEL);
+      counterTrimLabelEl.textContent = state.level >= PART_TWO_START_LEVEL
+        ? '☕ ترابيزة الكافيه والعصائر — حضّر وحاسب'
+        : '🧺 ترابيزة العرض — غلّف وحاسب الزبون';
+    }
+
+    function getBakeDurationSec() {
+      return state.upgrades.fastOven ? FAST_BAKE_DURATION_SEC : BASE_BAKE_DURATION_SEC;
+    }
+
+    function hasMissingStock() {
+      const pool = getItemsForLevel(state.level);
+      return pool.some(
+        (item) => state.level >= item.unlockLevel && (state.tableStock[item.id] ?? MAX_TABLE_STOCK) < MAX_TABLE_STOCK
+      );
+    }
+
+    function syncQuickRebakeButton() {
+      quickRebakeBtnEl.disabled = !state.running || !hasMissingStock();
+    }
+
+    function resetTableStock() {
+      state.tableStock = {};
+      state.bakeTimers = {};
+      const pool = getItemsForLevel(state.level);
+      pool.forEach((item) => {
+        state.tableStock[item.id] = state.level >= item.unlockLevel ? MAX_TABLE_STOCK : 0;
+        state.bakeTimers[item.id] = 0;
+      });
+      state.restockTimer = 0;
+      syncQuickRebakeButton();
+    }
+
+    function restockUnlockedItems(amount = 1) {
+      let changed = false;
+      const pool = getItemsForLevel(state.level);
+      pool.forEach((item) => {
+        if (state.level >= item.unlockLevel && (state.tableStock[item.id] || 0) > 0 && state.tableStock[item.id] < MAX_TABLE_STOCK) {
+          state.tableStock[item.id] = Math.min(MAX_TABLE_STOCK, state.tableStock[item.id] + amount);
+          changed = true;
+        }
+      });
+      if (changed && state.running) {
+        renderDisplayTable();
+      }
+      syncQuickRebakeButton();
+    }
+
+    function handleQuickRebake() {
+      if (!state.running || !hasMissingStock()) return;
+      sfx.init();
+      sfx.playOvenChime();
+
+      const pool = getItemsForLevel(state.level);
+      pool.forEach((item) => {
+        if (state.level >= item.unlockLevel) {
+          state.tableStock[item.id] = MAX_TABLE_STOCK;
+          state.bakeTimers[item.id] = 0;
+        }
+      });
+
+      const lost = adjustScore(-QUICK_REBAKE_COST);
+      persistProgress();
+      updateHUD();
+      renderDisplayTable();
+      syncQuickRebakeButton();
+      spawnToast(lost < 0 ? `جاهز فوراً! ${lost} 🔥` : 'جاهز فوراً! 🔥', '#d97706', 50, 62);
+    }
+
+    function persistProgress() {
+      localStorage.setItem('bakery_unlocked_lvl', String(state.unlockedLevel));
+      localStorage.setItem('bakery_completed_lvls', JSON.stringify(Array.from(state.completedLevels)));
+      localStorage.setItem('bakery_level_stars', JSON.stringify(state.levelStars));
+      localStorage.setItem('bakery_total_score', String(state.score));
+      localStorage.setItem('bakery_total_cash', String(state.cash));
+      localStorage.setItem('bakery_venue_upgrades', JSON.stringify(state.upgrades));
+    }
+
+    function getTotalEarnedStars() {
+      return Object.values(state.levelStars).reduce((sum, s) => sum + (Number(s) || 0), 0);
+    }
+
+    function adjustScore(delta) {
+      const before = state.score;
+      state.score = Math.max(0, state.score + delta);
+      const actualChange = state.score - before;
+      state.missionPointsEarned = Math.max(0, state.missionPointsEarned + actualChange);
+      return actualChange;
+    }
+
+    function getMissionTargetForLevel(lvl) {
+      const localLvl = ((lvl - 1) % 40) + 1;
+      return Math.min(25, 6 + Math.floor((localLvl - 1) / 4));
+    }
+
+    function getMissionCompletionReward(lvl) {
+      return 20 + Math.floor((lvl - 1) * 0.5);
+    }
+
+    function getServePoints(patienceRatio, lvl) {
+      const base = 6;
+      const levelBonus = Math.floor((lvl - 1) / 16);
+      const speedBonus = patienceRatio > 0.75 ? 4 : patienceRatio > 0.45 ? 2 : 0;
+      const decorBonus = state.upgrades.fancyDecor ? 2 : 0;
+      return base + levelBonus + speedBonus + decorBonus;
+    }
+
+    function calculateStarsFromSalesPerformance() {
+      const baselinePerOrder = 7 + Math.floor((state.level - 1) / 16);
+      const baselinePoints = Math.max(1, state.missionTarget * baselinePerOrder);
+      const ratio = state.missionPointsEarned / baselinePoints;
+      if (ratio >= 1.18) return 3;
+      if (ratio >= 0.85) return 2;
+      return 1;
+    }
+
+    function getDifficultyRatio() {
+      const localLvl = ((state.level - 1) % 40) + 1;
+      return Math.min(1, Math.max(0, (localLvl - 1) / 39));
+    }
+
+    function getBasePatienceForLevel() {
+      const vipBoost = state.upgrades.vipQueue ? 1.8 : 0;
+      return 9.2 - getDifficultyRatio() * 5.2 + vipBoost;
+    }
+
+    function getCutterCooldownForLevel() {
+      return Math.max(2.8, 6.8 - getDifficultyRatio() * 4.0);
+    }
+
+    function getCutterDurationForLevel() {
+      return Math.max(1.9, 3.8 - getDifficultyRatio() * 1.9);
+    }
+
+    function getUnlockedItems() {
+      const pool = getItemsForLevel(state.level);
+      return pool.filter((item) => state.level >= item.unlockLevel);
+    }
+
+    function renderPartsModal() {
+      const part2Open = isPartTwoUnlocked();
+      const finishedLvl40 = state.completedLevels.has(40) || state.unlockedLevel > 40;
+      partsPointsSummaryEl.textContent = `نقاطك الحالية: ${state.score} ⭐ • فتح الجزء 2 يتطلب إنهاء ليفل 40 و ${PART_TWO_REQUIRED_POINTS} نقطة`;
+
+      partsListEl.innerHTML = `
+        <div class="part-card">
+          <div class="part-top-row">
+            <div class="part-title-wrap">
+              <div class="part-icon-box">🥖</div>
+              <div>
+                <span class="part-name">الجزء الأول: المخبز</span>
+                <span class="part-sub">المستويات 1 — 40</span>
+              </div>
+            </div>
+            <span class="part-badge open">مفتوح ✓</span>
+          </div>
+          <div class="part-items-strip">منتجات الجزء: رغيف بلدي • كرواسون • فطيرة • دونات • توست • كيكة</div>
+          <button class="part-enter-btn" id="enter-part-1-btn" type="button">افتح مستويات الجزء 1 (1 - 40)</button>
+        </div>
+
+        <div class="part-card ${part2Open ? '' : 'locked-part'}">
+          <div class="part-top-row">
+            <div class="part-title-wrap">
+              <div class="part-icon-box">☕</div>
+              <div>
+                <span class="part-name">الجزء الثاني: الكافيه والعصائر</span>
+                <span class="part-sub">المستويات 41 — 80 (منتجات مختلفة تماماً)</span>
+              </div>
+            </div>
+            <span class="part-badge ${part2Open ? 'open' : 'locked'}">${part2Open ? 'مفتوح ✓' : 'مغلق 🔒'}</span>
+          </div>
+          <div class="part-items-strip">منتجات الجزء: قهوة ساخنة • عصير برتقال • شاي بالنعناع • آيس كوفي • ميلك شيك • سموذي</div>
+          ${part2Open ? '' : `
+            <div class="part-req-box">
+• إنهاء ليفل 40: ${finishedLvl40 ? 'تم ✓' : 'لم يكتمل بعد'}<br/>
+• النقاط المطلوبة: ${state.score} / ${PART_TWO_REQUIRED_POINTS} نقطة
+            </div>
+          `}
+          <button class="part-enter-btn" id="enter-part-2-btn" type="button" ${part2Open ? '' : 'disabled'}>
+            ${part2Open ? 'افتح مستويات الجزء 2 (41 - 80)' : 'مغلق حتى إنهاء الجزء 1 و 180 نقطة 🔒'}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('enter-part-1-btn').addEventListener('click', () => {
+        state.selectedPart = 1;
+        partsScreenEl.classList.add('hidden');
+        openLevelsGridForPart(1);
+      });
+
+      const p2Btn = document.getElementById('enter-part-2-btn');
+      if (part2Open) {
+        p2Btn.addEventListener('click', () => {
+          state.selectedPart = 2;
+          if (state.unlockedLevel < PART_TWO_START_LEVEL) {
+            state.unlockedLevel = PART_TWO_START_LEVEL;
+            persistProgress();
+          }
+          partsScreenEl.classList.add('hidden');
+          openLevelsGridForPart(2);
+        });
+      }
+    }
+
+    function openLevelsGridForPart(partNum) {
+      state.selectedPart = partNum;
+      levelsModalTitleEl.textContent = partNum === 2
+        ? 'الجزء 2: الكافيه (41 - 80)'
+        : 'الجزء 1: المخبز (1 - 40)';
+      levelsModalSubtitleEl.textContent = partNum === 2
+        ? 'اختر مستوى من 41 إلى 80'
+        : 'اختر مستوى من 1 إلى 40';
+      renderLevelsGrid(partNum);
+      levelsScreenEl.classList.remove('hidden');
+    }
+
+    function renderUpgradesModal() {
+      upgradesCashDisplayEl.textContent = `رصيد الكاشير: ${state.cash} ج`;
+      upgradesListEl.innerHTML = '';
+
+      VENUE_UPGRADES.forEach((upg) => {
+        const owned = Boolean(state.upgrades[upg.id]);
+        const canAfford = state.cash >= upg.cost;
+
+        const card = document.createElement('div');
+        card.className = 'upgrade-card';
+        card.innerHTML = `
+          <div class="upgrade-info">
+            <span class="upgrade-icon">${upg.icon}</span>
+            <div>
+              <span class="upgrade-title">${upg.title}</span>
+              <span class="upgrade-desc">${upg.desc}</span>
+            </div>
+          </div>
+          <button class="upgrade-buy-btn ${owned ? 'owned' : ''}" type="button" ${owned || !canAfford ? 'disabled' : ''}>
+            ${owned ? 'تم التجديد ✓' : `تجديد (${upg.cost} ج)`}
+          </button>
+        `;
+
+        const btn = card.querySelector('.upgrade-buy-btn');
+        if (!owned) {
+          btn.addEventListener('click', () => {
+            if (state.cash < upg.cost || state.upgrades[upg.id]) return;
+            sfx.init();
+            sfx.playCashRegisterAndBag();
+            state.cash -= upg.cost;
+            state.upgrades[upg.id] = true;
+            applyVenueVisuals();
+            persistProgress();
+            updateHUD();
+            renderUpgradesModal();
+            spawnToast(`تم تجديد ${upg.title}! ✨`, '#15803d', 50, 42);
+          });
+        }
+
+        upgradesListEl.appendChild(card);
+      });
+    }
+
+    function renderDisplayTable() {
+      itemsGridEl.innerHTML = '';
+      const pool = getItemsForLevel(state.level);
+      pool.forEach((item) => {
+        const unlocked = state.level >= item.unlockLevel;
+        const stock = unlocked ? (state.tableStock[item.id] ?? MAX_TABLE_STOCK) : 0;
+        const bakeLeft = state.bakeTimers[item.id] || 0;
+        const soldOut = unlocked && stock <= 0;
+
+        const slot = document.createElement('button');
+        slot.className = `table-item-slot ${!unlocked ? 'locked' : ''} ${soldOut ? 'sold-out' : ''}`;
+        slot.disabled = !unlocked;
+        slot.dataset.itemId = item.id;
+
+        if (!unlocked) {
+          slot.innerHTML = `<span class="item-emoji">🔒</span><span class="item-name">ليفل ${item.unlockLevel}</span>`;
+        } else if (soldOut) {
+          slot.innerHTML = `
+            <span class="item-stock">0</span>
+            <span class="item-emoji">♨️</span>
+            <span class="bake-timer-badge" data-bake-id="${item.id}">تجهيز ${Math.ceil(bakeLeft)}ث</span>
+          `;
+          slot.addEventListener('click', (e) => handleSellFromTable(item.id, e.currentTarget));
+        } else {
+          slot.innerHTML = `
+            <span class="item-stock">${stock}</span>
+            <span class="item-emoji">${item.emoji}</span>
+            <span class="item-name">${item.name}</span>
+            <span class="item-price">${item.price} ج</span>
+          `;
+          slot.addEventListener('click', (e) => handleSellFromTable(item.id, e.currentTarget));
+        }
+
+        itemsGridEl.appendChild(slot);
+      });
+      syncQuickRebakeButton();
+    }
+
+    function renderLevelsGrid(partNum = state.selectedPart) {
+      levelsGridEl.innerHTML = '';
+      const startLvl = partNum === 2 ? PART_TWO_START_LEVEL : 1;
+      const endLvl = partNum === 2 ? MAX_LEVEL : 40;
+      const part2Allowed = partNum === 2 ? isPartTwoUnlocked() : true;
+
+      for (let i = startLvl; i <= endLvl; i++) {
+        const isUnlocked = part2Allowed && i <= state.unlockedLevel;
+        const earnedStars = state.levelStars[i] || (state.completedLevels.has(i) ? 3 : 0);
+        const isCompleted = earnedStars > 0;
+        const circle = document.createElement('button');
+        circle.className = 'lvl-circle';
+
+        if (!isUnlocked) {
+          circle.classList.add('locked');
+          circle.disabled = true;
+          circle.innerHTML = `<span>🔒</span><span class="lvl-sub">${i}</span>`;
+        } else {
+          circle.classList.add(isCompleted ? 'completed' : 'unlocked');
+          if (i === state.level) circle.classList.add('current-selected');
+          const bottomBadge = isCompleted
+            ? `<span class="lvl-stars">${'⭐'.repeat(earnedStars)}</span>`
+            : `<span class="lvl-sub">لعب</span>`;
+          circle.innerHTML = `<span>${i}</span>${bottomBadge}`;
+          circle.addEventListener('click', () => {
+            levelsScreenEl.classList.add('hidden');
+            startLevel(i);
+          });
+        }
+        levelsGridEl.appendChild(circle);
+      }
+    }
+
+    function updateHUD() {
+      levelValEl.textContent = state.level;
+      startLvlBadgeEl.textContent = `ليفل ${state.level} / ${MAX_LEVEL}`;
+      startStarsBadgeEl.textContent = `${state.score} ⭐ • ${getTotalEarnedStars()} نجوم`;
+      cashValEl.textContent = state.cash;
+      scoreValEl.textContent = state.score;
+      missionTextEl.textContent = `مهمة ليفل ${state.level}: بع ${state.missionTarget} طلبات`;
+      missionCountEl.textContent = `${state.missionDoneCount} / ${state.missionTarget}`;
+      const pct = Math.min(100, (state.missionDoneCount / state.missionTarget) * 100);
+      missionMeterFillEl.style.width = `${pct}%`;
+
+      const hearts = heartsContainerEl.querySelectorAll('.heart');
+      hearts.forEach((h, idx) => {
+        if (idx < state.lives) h.classList.remove('lost');
+        else h.classList.add('lost');
+      });
+    }
+
+    function createCustomer(isFirst = false) {
+      const pool = getUnlockedItems();
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      const style = CHARACTER_STYLES[Math.floor(Math.random() * CHARACTER_STYLES.length)];
+      const basePatience = getBasePatienceForLevel();
+      const patience = isFirst ? basePatience : basePatience + 1.5;
+
+      return {
+        uid: state.nextId++,
+        item,
+        paidNote: getCustomerBanknote(item.price),
+        style,
+        patience,
+        maxPatience: patience
+      };
+    }
+
+    function startLevel(targetLevel) {
+      sfx.init();
+      state.level = Math.min(MAX_LEVEL, Math.max(1, targetLevel));
+      state.selectedPart = state.level >= PART_TWO_START_LEVEL ? 2 : 1;
+      state.running = true;
+      state.inActiveSession = true;
+      state.streak = 0;
+      state.missionDoneCount = 0;
+      state.missionTarget = getMissionTargetForLevel(state.level);
+      state.missionPointsEarned = 0;
+      state.lives = 3;
+
+      applyVenueVisuals();
+      resetTableStock();
+      renderDisplayTable();
+
+      state.queue = [
+        createCustomer(true),
+        createCustomer(false),
+        createCustomer(false),
+        createCustomer(false)
+      ];
+      state.lineCutter.active = false;
+      state.lineCutter.cooldown = getCutterCooldownForLevel();
+      lineCutterEl.classList.remove('active');
+
+      startScreenEl.classList.add('hidden');
+      partsScreenEl.classList.add('hidden');
+      levelsScreenEl.classList.add('hidden');
+      upgradesScreenEl.classList.add('hidden');
+      missionCompleteScreenEl.classList.add('hidden');
+      gameoverScreenEl.classList.add('hidden');
+
+      updateHUD();
+      renderQueue();
+      sfx.playOvenChime();
+
+      state.lastTimestamp = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function resumeActiveSession() {
+      if (!state.inActiveSession) return;
+      state.running = true;
+      syncQuickRebakeButton();
+      if (state.lineCutter.active) {
+        lineCutterEl.classList.add('active');
+      }
+      state.lastTimestamp = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function completeCurrentMission() {
+      state.running = false;
+      state.inActiveSession = false;
+      syncQuickRebakeButton();
+      lineCutterEl.classList.remove('active');
+
+      const earnedStars = calculateStarsFromSalesPerformance();
+      const prevBestStars = state.levelStars[state.level] || 0;
+      state.levelStars[state.level] = Math.max(prevBestStars, earnedStars);
+
+      const missionBonus = getMissionCompletionReward(state.level);
+      const totalEarnedInLevel = state.missionPointsEarned + missionBonus;
+      state.score += missionBonus;
+      state.completedLevels.add(state.level);
+
+      if (state.level === 40) {
+        if (isPartTwoUnlocked() && state.unlockedLevel < PART_TWO_START_LEVEL) {
+          state.unlockedLevel = PART_TWO_START_LEVEL;
+        }
+      } else if (state.level < MAX_LEVEL && state.unlockedLevel < state.level + 1) {
+        state.unlockedLevel = state.level + 1;
+      }
+
+      persistProgress();
+      updateHUD();
+      sfx.playMissionDoneFanfare();
+
+      document.getElementById('done-stars-display').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+      document.getElementById('done-level-title').textContent = `تمت مهمة ليفل ${state.level}!`;
+
+      const allItems = [...PART_1_ITEMS, ...PART_2_ITEMS];
+      const nextUnlock = allItems.find((i) => i.unlockLevel === state.level + 1);
+      let noteText = 'أنجزت مهمة المستوى بنجاح';
+      if (state.level === 40) {
+        noteText = isPartTwoUnlocked()
+          ? 'مبروك! أنهيت الجزء الأول وجمعت النقاط المطلوبة — الجزء الثاني (الكافيه) فُتح الآن!'
+          : `أنهيت ليفل 40! اجمع ${PART_TWO_REQUIRED_POINTS} نقطة لفتح الجزء الثاني (حالياً ${state.score} نقطة)`;
+      } else if (nextUnlock) {
+        noteText = `مبروك! في المستوى القادم يُفتح صنف: ${nextUnlock.name} ${nextUnlock.emoji} (${nextUnlock.price} ج)`;
+      } else {
+        noteText = earnedStars === 3
+          ? 'سرعة بيع ممتازة وأداء قوي! حصلت على 3 نجوم'
+          : `حصلت على ${earnedStars} من 3 نجوم — بع أسرع وأكتر لتحصل على 3 نجوم!`;
+      }
+      document.getElementById('done-unlock-note').textContent = noteText;
+
+      document.getElementById('done-points-earned').textContent = `+${totalEarnedInLevel} نقطة`;
+      document.getElementById('done-total-score').textContent = `إجمالي النقاط: ${state.score} | درج الكاشير: ${state.cash} ج`;
+
+      const nextBtn = document.getElementById('next-level-btn');
+      if (state.level === 40 && !isPartTwoUnlocked()) {
+        nextBtn.textContent = 'اعرض الجزئين والشروط 🔒';
+      } else if (state.level >= MAX_LEVEL) {
+        nextBtn.textContent = 'العب ليفل 80 مرة أخرى 🔄';
+      } else {
+        nextBtn.textContent = `المستوى التالي (ليفل ${state.level + 1}) ➡️`;
+      }
+
+      missionCompleteScreenEl.classList.remove('hidden');
+    }
+
+    function animatePastryToBag(emoji, sourceEl) {
+      if (!sourceEl) return;
+      const shellRect = shellEl.getBoundingClientRect();
+      const srcRect = sourceEl.getBoundingClientRect();
+      const bagRect = paperBagEl.getBoundingClientRect();
+
+      const flyer = document.createElement('div');
+      flyer.className = 'flying-pastry';
+      flyer.textContent = emoji;
+      flyer.style.left = `${srcRect.left - shellRect.left + srcRect.width / 2 - 14}px`;
+      flyer.style.top = `${srcRect.top - shellRect.top}px`;
+      shellEl.appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        const dx = bagRect.left - srcRect.left;
+        const dy = bagRect.top - srcRect.top;
+        flyer.style.transform = `translate(${dx}px, ${dy}px) scale(0.55)`;
+        flyer.style.opacity = '0.25';
+      });
+
+      paperBagEl.classList.remove('pack-bounce');
+      void paperBagEl.offsetWidth;
+      paperBagEl.classList.add('pack-bounce');
+
+      setTimeout(() => flyer.remove(), 340);
+    }
+
+    function spawnToast(text, color = '#16a34a', xPercent = 50, yPercent = 45) {
+      const toast = document.createElement('div');
+      toast.className = 'floating-toast';
+      toast.textContent = text;
+      toast.style.color = color;
+      toast.style.left = `${xPercent}%`;
+      toast.style.top = `${yPercent}%`;
+      toast.style.transform = 'translateX(-50%)';
+      shellEl.appendChild(toast);
+      setTimeout(() => toast.remove(), 1000);
+    }
+
+    function triggerShake() {
+      shellEl.classList.remove('shake');
+      void shellEl.offsetWidth;
+      shellEl.classList.add('shake');
+    }
+
+    function getMoodFromRatio(ratio) {
+      if (ratio > 0.65) return 'happy';
+      if (ratio > 0.38) return 'waiting';
+      if (ratio > 0.18) return 'impatient';
+      return 'angry';
+    }
+
+    function renderQueue() {
+      queueRowEl.innerHTML = '';
+      const slotClasses = ['front-customer', 'waiting-1', 'waiting-2', 'waiting-3'];
+
+      state.queue.forEach((cust, index) => {
+        const ratio = Math.max(0, cust.patience / cust.maxPatience);
+        const mood = getMoodFromRatio(ratio);
+
+        const slot = document.createElement('div');
+        slot.className = `customer-slot ${slotClasses[index] || 'waiting-3'}`;
+        slot.dataset.uid = cust.uid;
+
+        let barColor = '#16a34a';
+        if (ratio <= 0.5 && ratio > 0.25) barColor = '#d97706';
+        if (ratio <= 0.25) barColor = '#dc2626';
+
+        slot.innerHTML = `
+          <div class="order-bubble">
+            <span class="order-emoji">${cust.item.emoji}</span>
+            ${index === 0 ? `<span class="order-label">${cust.item.name}</span><span class="order-pay-tag">دفع ${cust.paidNote}ج</span>` : ''}
+          </div>
+          <div class="patience-wrap">
+            <div class="patience-fill" style="width: ${ratio * 100}%; background-color: ${barColor};"></div>
+          </div>
+          <div class="char-avatar" data-mood="${mood}">
+            ${createCharacterSVG(cust.style, mood)}
+          </div>
+        `;
+
+        queueRowEl.appendChild(slot);
+      });
+    }
+
+    function updateQueueVisualsOnly() {
+      const slots = queueRowEl.querySelectorAll('.customer-slot');
+      state.queue.forEach((cust, index) => {
+        const slot = slots[index];
+        if (!slot) return;
+        const ratio = Math.max(0, cust.patience / cust.maxPatience);
+        const fill = slot.querySelector('.patience-fill');
+        if (fill) {
+          fill.style.width = `${ratio * 100}%`;
+          if (ratio > 0.5) fill.style.backgroundColor = '#16a34a';
+          else if (ratio > 0.25) fill.style.backgroundColor = '#d97706';
+          else fill.style.backgroundColor = '#dc2626';
+        }
+        const avatar = slot.querySelector('.char-avatar');
+        const currentMood = getMoodFromRatio(ratio);
+        if (avatar && avatar.dataset.mood !== currentMood && !avatar.classList.contains('receiving-bag')) {
+          avatar.dataset.mood = currentMood;
+          avatar.innerHTML = createCharacterSVG(cust.style, currentMood);
+        }
+      });
+    }
+
+    function handleSellFromTable(itemId, slotEl) {
+      if (!state.running) return;
+      sfx.init();
+
+      if (state.lineCutter.active) {
+        sfx.playErrorThud();
+        triggerShake();
+        spawnToast('رجّع اللي بيقطع الطابور الأول! 🚨', '#dc2626', 50, 48);
+        return;
+      }
+
+      if ((state.tableStock[itemId] || 0) <= 0) {
+        sfx.playErrorThud();
+        const left = Math.ceil(state.bakeTimers[itemId] || getBakeDurationSec());
+        spawnToast(`قيد التجهيز (${left}ث) أو اضغط خبز سريع 🔥`, '#d97706', 50, 62);
+        return;
+      }
+
+      const frontCustomer = state.queue[0];
+      if (!frontCustomer) return;
+
+      if (frontCustomer.item.id === itemId) {
+        animatePastryToBag(frontCustomer.item.emoji, slotEl);
+
+        state.tableStock[itemId] -= 1;
+        if (state.tableStock[itemId] === 0) {
+          state.bakeTimers[itemId] = getBakeDurationSec();
+        }
+        renderDisplayTable();
+
+        sfx.playCashRegisterAndBag();
+        state.streak += 1;
+        state.missionDoneCount += 1;
+
+        const price = frontCustomer.item.price;
+        const change = frontCustomer.paidNote - price;
+        state.cash += price;
+
+        const patienceRatio = frontCustomer.patience / frontCustomer.maxPatience;
+        const earned = getServePoints(patienceRatio, state.level);
+        adjustScore(earned);
+
+        if (state.level >= 10 && state.streak >= 6 && Math.random() < 0.3) {
+          state.streak = 0;
+          if (state.lives < 3 && Math.random() < 0.4) {
+            state.lives += 1;
+            spawnToast('🎁 بقشيش وسمعة: +1 قلب ❤️', '#db2777', 50, 35);
+          } else {
+            const surprisePts = state.level >= 40 ? 25 : 18;
+            adjustScore(surprisePts);
+            spawnToast(`🎁 بقشيش زبون +${surprisePts}!`, '#d97706', 50, 35);
+          }
+        } else {
+          spawnToast(`+${price}ج (الباقي ${change}ج) | +${earned}⭐`, '#15803d', 36, 40);
+        }
+
+        persistProgress();
+        updateHUD();
+
+        if (state.missionDoneCount >= state.missionTarget) {
+          completeCurrentMission();
+          return;
+        }
+
+        const frontSlot = queueRowEl.querySelector('.front-customer .char-avatar');
+        if (frontSlot) {
+          frontSlot.dataset.mood = 'happy';
+          frontSlot.innerHTML = createCharacterSVG(frontCustomer.style, 'happy');
+          frontSlot.classList.add('receiving-bag');
+        }
+
+        setTimeout(() => {
+          if (!state.running) return;
+          state.queue.shift();
+          state.queue.push(createCustomer(false));
+          renderQueue();
+        }, 280);
+      } else {
+        sfx.playErrorThud();
+        state.streak = 0;
+        triggerShake();
+        state.lives -= 1;
+        const lost = adjustScore(-10);
+        persistProgress();
+        spawnToast(lost < 0 ? `طلب غلط! ${lost} ❌` : 'طلب غلط! ❌', '#dc2626', 32, 42);
+        updateHUD();
+
+        if (state.lives <= 0) {
+          endGame('أخطأت في تجهيز طلبات الزبائن 3 مرات!');
+        }
+      }
+    }
+
+    function activateLineCutter() {
+      state.lineCutter.active = true;
+      state.lineCutter.timer = getCutterDurationForLevel();
+      state.lineCutter.style = CHARACTER_STYLES[Math.floor(Math.random() * CHARACTER_STYLES.length)];
+      cutterAvatarEl.innerHTML = createCharacterSVG(state.lineCutter.style, 'sneaky');
+      lineCutterEl.classList.add('active');
+    }
+
+    function dismissLineCutter(e) {
+      e.stopPropagation();
+      if (!state.running || !state.lineCutter.active) return;
+
+      sfx.init();
+      sfx.playSendBackWhistle();
+      state.lineCutter.active = false;
+      lineCutterEl.classList.remove('active');
+      state.lineCutter.cooldown = getCutterCooldownForLevel();
+
+      adjustScore(10);
+      persistProgress();
+      updateHUD();
+      spawnToast('ارجع ورا! +10 👮‍♂️', '#2563eb', 72, 54);
+    }
+
+    function endGame(reason, customTitle = 'انتهت الوردية!') {
+      state.running = false;
+      state.inActiveSession = false;
+      syncQuickRebakeButton();
+      lineCutterEl.classList.remove('active');
+      persistProgress();
+
+      document.getElementById('gameover-title').textContent = customTitle;
+      document.getElementById('gameover-reason').textContent = reason;
+      document.getElementById('final-level').textContent = `${state.level}/80`;
+      document.getElementById('final-cash').textContent = `${state.cash} ج`;
+      document.getElementById('final-stars').textContent = `${state.score}⭐`;
+      gameoverScreenEl.classList.remove('hidden');
+    }
+
+    function gameLoop(timestamp) {
+      if (!state.running) return;
+      const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.1);
+      state.lastTimestamp = timestamp;
+
+      let ovenReadyNow = false;
+      const pool = getItemsForLevel(state.level);
+      pool.forEach((item) => {
+        if (state.level >= item.unlockLevel && (state.tableStock[item.id] || 0) === 0 && state.bakeTimers[item.id] > 0) {
+          state.bakeTimers[item.id] -= dt;
+          if (state.bakeTimers[item.id] <= 0) {
+            state.bakeTimers[item.id] = 0;
+            state.tableStock[item.id] = MAX_TABLE_STOCK;
+            ovenReadyNow = true;
+          } else {
+            const badge = itemsGridEl.querySelector(`[data-bake-id="${item.id}"]`);
+            if (badge) badge.textContent = `تجهيز ${Math.ceil(state.bakeTimers[item.id])}ث`;
+          }
+        }
+      });
+
+      if (ovenReadyNow) {
+        sfx.playOvenChime();
+        renderDisplayTable();
+      }
+
+      state.restockTimer += dt;
+      if (state.restockTimer >= 3.5) {
+        state.restockTimer = 0;
+        restockUnlockedItems(1);
+      }
+
+      const front = state.queue[0];
+      if (front) {
+        const frontRatio = front.patience / front.maxPatience;
+        const grumbleContagion = frontRatio < 0.35 ? 1.65 : 1.0;
+        const drainMultiplier = state.lineCutter.active ? 1.45 : 1.0;
+        const vipSlowdown = state.upgrades.vipQueue ? 0.84 : 1.0;
+        front.patience -= dt * drainMultiplier * vipSlowdown;
+
+        for (let i = 1; i < state.queue.length; i++) {
+          state.queue[i].patience -= dt * 0.24 * grumbleContagion * vipSlowdown;
+        }
+
+        if (front.patience <= 0) {
+          sfx.playErrorThud();
+          state.streak = 0;
+          triggerShake();
+          state.lives -= 1;
+          const lost = adjustScore(-10);
+          persistProgress();
+          spawnToast(lost < 0 ? `الزبون زهق ومشي! ${lost} 😡` : 'الزبون زهق ومشي! 😡', '#dc2626', 32, 42);
+          updateHUD();
+
+          if (state.lives <= 0) {
+            endGame('نفد صبر الزبائن وغادروا الدكانة!');
+            return;
+          }
+
+          state.queue.shift();
+          state.queue.push(createCustomer(false));
+          renderQueue();
+        } else {
+          updateQueueVisualsOnly();
+        }
+      }
+
+      if (state.lineCutter.active) {
+        state.lineCutter.timer -= dt;
+        if (state.lineCutter.timer <= 0) {
+          state.lineCutter.active = false;
+          lineCutterEl.classList.remove('active');
+          state.lineCutter.cooldown = getCutterCooldownForLevel();
+
+          sfx.playErrorThud();
+          state.streak = 0;
+          triggerShake();
+          state.lives -= 1;
+          const lost = adjustScore(-15);
+          persistProgress();
+          spawnToast(lost < 0 ? `قطع الطابور! ${lost} 😤` : 'قطع الطابور! 😤', '#dc2626', 55, 45);
+          updateHUD();
+
+          if (state.lives <= 0) {
+            endGame('الفوضى عمت الطابور وفقدت سمعة الدكانة!');
+            return;
+          }
+        }
+      } else {
+        state.lineCutter.cooldown -= dt;
+        if (state.lineCutter.cooldown <= 0) {
+          activateLineCutter();
+        }
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    lineCutterEl.addEventListener('click', dismissLineCutter);
+    quickRebakeBtnEl.addEventListener('click', handleQuickRebake);
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      sfx.init();
+      openPartsMenu('start');
+    });
+    document.getElementById('restart-btn').addEventListener('click', () => startLevel(state.level));
+    document.getElementById('next-level-btn').addEventListener('click', () => {
+      if (state.level === 40 && !isPartTwoUnlocked()) {
+        missionCompleteScreenEl.classList.add('hidden');
+        openPartsMenu('done');
+        return;
+      }
+      startLevel(state.level >= MAX_LEVEL ? MAX_LEVEL : state.level + 1);
+    });
+
+    let partsReturnTarget = 'start';
+    let levelsReturnTarget = 'start';
+    let upgradesReturnTarget = 'start';
+
+    function openPartsMenu(returnTo = 'start') {
+      partsReturnTarget = returnTo;
+      state.running = false;
+      syncQuickRebakeButton();
+      lineCutterEl.classList.remove('active');
+      startScreenEl.classList.add('hidden');
+      levelsScreenEl.classList.add('hidden');
+      upgradesScreenEl.classList.add('hidden');
+      missionCompleteScreenEl.classList.add('hidden');
+      gameoverScreenEl.classList.add('hidden');
+      renderPartsModal();
+      partsScreenEl.classList.remove('hidden');
+    }
+
+    function openUpgradesMenu(returnTo = 'start') {
+      upgradesReturnTarget = returnTo;
+      state.running = false;
+      syncQuickRebakeButton();
+      lineCutterEl.classList.remove('active');
+      startScreenEl.classList.add('hidden');
+      partsScreenEl.classList.add('hidden');
+      levelsScreenEl.classList.add('hidden');
+      missionCompleteScreenEl.classList.add('hidden');
+      gameoverScreenEl.classList.add('hidden');
+      renderUpgradesModal();
+      upgradesScreenEl.classList.remove('hidden');
+    }
+
+    document.getElementById('open-levels-btn').addEventListener('click', () => {
+      levelsReturnTarget = state.inActiveSession ? 'game' : 'start';
+      state.running = false;
+      syncQuickRebakeButton();
+      lineCutterEl.classList.remove('active');
+      startScreenEl.classList.add('hidden');
+      partsScreenEl.classList.add('hidden');
+      upgradesScreenEl.classList.add('hidden');
+      missionCompleteScreenEl.classList.add('hidden');
+      gameoverScreenEl.classList.add('hidden');
+      openLevelsGridForPart(state.level >= PART_TWO_START_LEVEL ? 2 : 1);
+    });
+
+    document.getElementById('done-levels-list-btn').addEventListener('click', () => openPartsMenu('done'));
+    document.getElementById('gameover-levels-btn').addEventListener('click', () => openPartsMenu('gameover'));
+
+    document.getElementById('open-upgrades-btn').addEventListener('click', () => {
+      openUpgradesMenu(state.inActiveSession ? 'game' : 'start');
+    });
+    document.getElementById('done-upgrades-btn').addEventListener('click', () => openUpgradesMenu('done'));
+    document.getElementById('gameover-upgrades-btn').addEventListener('click', () => openUpgradesMenu('gameover'));
+
+    document.getElementById('close-parts-btn').addEventListener('click', () => {
+      partsScreenEl.classList.add('hidden');
+      if (partsReturnTarget === 'done') {
+        missionCompleteScreenEl.classList.remove('hidden');
+      } else if (partsReturnTarget === 'gameover') {
+        gameoverScreenEl.classList.remove('hidden');
+      } else {
+        startScreenEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('close-levels-btn').addEventListener('click', () => {
+      levelsScreenEl.classList.add('hidden');
+      if (levelsReturnTarget === 'game' && state.inActiveSession) {
+        resumeActiveSession();
+      } else {
+        openPartsMenu(levelsReturnTarget);
+      }
+    });
+
+    document.getElementById('close-upgrades-btn').addEventListener('click', () => {
+      upgradesScreenEl.classList.add('hidden');
+      if (upgradesReturnTarget === 'game' && state.inActiveSession) {
+        resumeActiveSession();
+      } else if (upgradesReturnTarget === 'done') {
+        missionCompleteScreenEl.classList.remove('hidden');
+      } else if (upgradesReturnTarget === 'gameover') {
+        gameoverScreenEl.classList.remove('hidden');
+      } else {
+        startScreenEl.classList.remove('hidden');
+      }
+    });
+
+    const topLeftMuteBtn = document.getElementById('top-left-mute-btn');
+    topLeftMuteBtn.addEventListener('click', () => {
+      sfx.init();
+      const isMuted = sfx.toggleMute();
+      topLeftMuteBtn.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    applyVenueVisuals();
+    resetTableStock();
+    renderDisplayTable();
+    updateHUD();
+  </script>
+</body>
+</html>
